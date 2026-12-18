@@ -164,7 +164,7 @@ public sealed class PartyChatListener : IDisposable
         slotToRecordId[slot] = recordId;
 
         var linkLabel = string.IsNullOrWhiteSpace(config.ClickableLinkLabel)
-            ? "[訳]"
+            ? "[Tr]"
             : config.ClickableLinkLabel.Trim();
 
         var builder = new SeStringBuilder()
@@ -265,7 +265,7 @@ public sealed class PartyChatListener : IDisposable
                 var slot = recordIdForLink.Value % LinkSlotCount;
                 slotToRecordId[slot] = recordIdForLink.Value;
                 var linkLabel = string.IsNullOrWhiteSpace(config.ClickableLinkLabel)
-                    ? "[訳]"
+                    ? "[Tr]"
                     : config.ClickableLinkLabel.Trim();
 
                 builder

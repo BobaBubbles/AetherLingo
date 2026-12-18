@@ -288,7 +288,7 @@ public sealed class MainWindow : Window
         // Action pill on the left so you can click straight down the column without chasing ragged text ends
         if (record.Status == TranslationStatus.None)
         {
-            if (ImGui.SmallButton("訳"))
+            if (ImGui.SmallButton("Tr"))
                 _ = Task.Run(() => coordinator.TranslateRecordAsync(record, bypassCache: false, printToChat: config.PrintTranslationToChat));
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Translate this message");

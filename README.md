@@ -25,12 +25,12 @@ A lightweight FFXIV **Dalamud (API 15 / .NET 10)** plugin built for playing on J
 ## Features
 
 - **Selective Party Chat Translation** (supports both `Party` and `CrossParty`):
-  - **Click-to-Translate (`[訳]`)**: Appends a subtle clickable `[訳]` link to incoming Japanese party messages — **0 API calls** until you click a line you want translated.
+  - **Click-to-Translate (`[Tr]`)**: Appends a subtle clickable `[Tr]` link to incoming Japanese party messages — **0 API calls** until you click a line you want translated.
   - **Per-Player Auto-Translate**: Right-click any player in the Chat Log or Party List (or use the **`Auto`** menu in `/al`) to auto-translate only specific teammates (e.g., the JP party leader).
   - **Macro Burst Grouping**: Groups rapid multi-line raid strat macros into a single translation request and skips pure `{Auto-Translate}` / English lines.
 - **Scroll-Synced Party Finder (PF) Side Panel (Normal & Compact Views)**:
   - Docks flush beside FFXIV's Party Finder window, locking each row 1:1 with your scrolling (drag the right edge to resize).
-  - Click **`Translate`** / **`訳`** on any listing you want to read — its translation stays saved right beside that row in memory so you never have to click into it or translate it twice (hover any row for full unwrapped English + Japanese; click to copy).
+  - Click **`Translate`** / **`Tr`** on any listing you want to read — its translation stays saved right beside that row in memory so you never have to click into it or translate it twice (hover any row for full unwrapped English + Japanese; click to copy).
   - Also includes an anchored **PF Detail Overlay** and **Right-Click → Translate PF Description** directly from the PF list.
 - **In-Game Japanese Reply Composer**:
   - Docked right inside the compact `/al` window with **Polite (`です/ます`)** or **Casual/Short** tone presets, optional **back-translation check**, live **UTF-8 byte counter**, one-click **Quick PF Reply Presets** (0 API cost), **Copy**, and user-initiated **Send `/p`**.

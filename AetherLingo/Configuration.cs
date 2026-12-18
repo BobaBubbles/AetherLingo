@@ -8,7 +8,7 @@ namespace AetherLingo;
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
 {
-    public int Version { get; set; } = 2;
+    public int Version { get; set; } = 3;
 
     // Provider Configuration
     public ProviderKind ProviderKind { get; set; } = ProviderKind.OpenAiCompatible;
@@ -36,7 +36,7 @@ public sealed class Configuration : IPluginConfiguration
     // Selective Incoming Party Chat Translation
     public bool Enabled { get; set; } = true;
     public bool AttachClickableChatLink { get; set; } = true;
-    public string ClickableLinkLabel { get; set; } = "[訳]";
+    public string ClickableLinkLabel { get; set; } = "[Tr]";
     public ushort ClickableLinkColorKey { get; set; } = 48; // Cyan/light blue UI color
     public bool PrintTranslationToChat { get; set; } = true;
     public string ChatOutputPrefix { get; set; } = "[AL]";
@@ -112,6 +112,15 @@ public sealed class Configuration : IPluginConfiguration
         {
             AutoTranslatePfList = false;
             Version = 2;
+            migrated = true;
+        }
+
+        // Version 3: switch default clickable chat link from [訳] to [Tr]
+        if (Version < 3)
+        {
+            if (ClickableLinkLabel == "[訳]")
+                ClickableLinkLabel = "[Tr]";
+            Version = 3;
             migrated = true;
         }
 

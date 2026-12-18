@@ -387,7 +387,7 @@ public sealed class PartyFinderListSideWindow : Window
                 else
                 {
                     // Clean per-row button — zero clutter and zero API calls until clicked; stays saved in memory afterward
-                    var btnLabel = state.IsCompactView ? "訳" : "Translate";
+                    var btnLabel = state.IsCompactView ? "Tr" : "Translate";
                     if (ImGui.SmallButton(btnLabel))
                         TriggerSingleRowTranslation(snap);
                     if (ImGui.IsItemHovered())
