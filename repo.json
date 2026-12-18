@@ -1,0 +1,30 @@
+[
+  {
+    "Author": "BobaBubbles",
+    "Name": "AetherLingo",
+    "InternalName": "AetherLingo",
+    "AssemblyVersion": "1.0.0.0",
+    "Punchline": "Selective Party Chat & Party Finder translator with an in-game JP reply composer.",
+    "Description": "Translate only the Party Chat messages and Party Finder listings you choose (via clickable [訳] chat links, per-player auto-translate, and a scroll-synced PF side panel for Normal & Compact views), keep translations cached in memory, and compose polite Japanese replies in-game without alt-tabbing.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/BobaBubbles/AetherLingo",
+    "Tags": [
+      "chat",
+      "translation",
+      "party",
+      "party finder",
+      "japanese",
+      "utility"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "AcceptsFeedback": true,
+    "LastUpdate": 1797589200,
+    "DownloadLinkInstall": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip",
+    "DownloadLinkTesting": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip"
+  }
+]

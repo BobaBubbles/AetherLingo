@@ -1,0 +1,41 @@
+# Build results
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet / Packages
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Test results
+TestResults/
+coverage/
+
+# Dalamud local plugin output / configs
+*.zip
+*.json.bak
+translation_cache.json
+usage_stats.json
+
+# Local test project (kept out of public repo)
+AetherLingo.Tests/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
