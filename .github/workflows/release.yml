@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. v1.0.0)'
+        description: 'Release tag (e.g. v1.0.1)'
         required: true
-        default: 'v1.0.0'
+        default: 'v1.0.1'
 
 permissions:
   contents: write
@@ -26,6 +26,29 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      - name: Download Dalamud Release Reference Assemblies
+        shell: pwsh
+        run: |
+          $dalamudDir = Join-Path $env:RUNNER_TEMP "dalamud"
+          New-Item -ItemType Directory -Force -Path $dalamudDir | Out-Null
+
+          $info = Invoke-RestMethod "https://kamori.goats.dev/Dalamud/Release/VersionInfo?track=release"
+          Write-Host "Fetching Dalamud $($info.assemblyVersion) from $($info.downloadUrl)"
+
+          $archivePath = Join-Path $env:RUNNER_TEMP "dalamud-release.archive"
+          Invoke-WebRequest -Uri $info.downloadUrl -OutFile $archivePath
+
+          # 7z extracts both .7z and .zip archives automatically on windows-latest
+          7z x -y "-o$dalamudDir" $archivePath | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Failed to extract Dalamud archive (exit $LASTEXITCODE)" }
+
+          $dalamudDll = Get-ChildItem -Path $dalamudDir -Recurse -Filter "Dalamud.dll" | Select-Object -First 1
+          if (-not $dalamudDll) { throw "Dalamud.dll not found after extraction" }
+
+          $homePath = $dalamudDll.DirectoryName
+          Write-Host "Setting DALAMUD_HOME=$homePath"
+          "DALAMUD_HOME=$homePath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Build and Package Plugin (Release)
         run: dotnet build AetherLingo/AetherLingo.csproj -c Release
