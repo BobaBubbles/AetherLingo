@@ -185,15 +185,28 @@ public sealed class TranslationCache
             return fresh;
         }
 
-        // Deduplicate concurrent identical in-flight requests while still propagating shutdown + bounded timeout cancellation
-        var task = inFlight.GetOrAdd(key, _ => ExecuteAndStoreAsync(key, translator, shutdownToken));
-        return await task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        // Deduplicate concurrent identical in-flight requests safely using TryAdd + TaskCompletionSource.
+        // Using GetOrAdd directly with an async method can leave a failed Task stuck in `inFlight` forever
+        // if `translator` completes synchronously (e.g., missing API key) before GetOrAdd inserts the entry.
+        while (true)
+        {
+            if (inFlight.TryGetValue(key, out var existingTask))
+                return await existingTask.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+            var tcs = new TaskCompletionSource<TranslationResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (inFlight.TryAdd(key, tcs.Task))
+            {
+                _ = ExecuteAndCompleteAsync(key, translator, shutdownToken, tcs);
+                return await tcs.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
-    private async Task<TranslationResult> ExecuteAndStoreAsync(
+    private async Task ExecuteAndCompleteAsync(
         CacheKey key,
         Func<CancellationToken, Task<TranslationResult>> translator,
-        CancellationToken shutdownToken)
+        CancellationToken shutdownToken,
+        TaskCompletionSource<TranslationResult> tcs)
     {
         try
         {
@@ -203,11 +216,24 @@ public sealed class TranslationCache
             var result = await translator(sharedCts.Token).ConfigureAwait(false);
             if (result.IsSuccess)
                 Store(key, result.TranslatedText, result.BackTranslation);
-            return result;
+
+            // Remove from inFlight BEFORE completing tcs so immediate retries never observe a completed failed task
+            inFlight.TryRemove(new KeyValuePair<CacheKey, Task<TranslationResult>>(key, tcs.Task));
+            tcs.TrySetResult(result);
+        }
+        catch (OperationCanceledException oce)
+        {
+            inFlight.TryRemove(new KeyValuePair<CacheKey, Task<TranslationResult>>(key, tcs.Task));
+            tcs.TrySetCanceled(oce.CancellationToken);
+        }
+        catch (Exception ex)
+        {
+            inFlight.TryRemove(new KeyValuePair<CacheKey, Task<TranslationResult>>(key, tcs.Task));
+            tcs.TrySetException(ex);
         }
         finally
         {
-            inFlight.TryRemove(key, out _);
+            inFlight.TryRemove(new KeyValuePair<CacheKey, Task<TranslationResult>>(key, tcs.Task));
         }
     }
 

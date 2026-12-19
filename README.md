@@ -31,6 +31,7 @@ A lightweight FFXIV **Dalamud (API 15 / .NET 10)** plugin built for playing on J
 - **Scroll-Synced Party Finder (PF) Side Panel (Normal & Compact Views)**:
   - Docks flush beside FFXIV's Party Finder window, locking each row 1:1 with your scrolling (drag the right edge to resize).
   - Click **`Translate`** / **`Tr`** on any listing you want to read — its translation stays saved right beside that row in memory so you never have to click into it or translate it twice (hover any row for full unwrapped English + Japanese; click to copy).
+  - Click **`-`** at the top-right to minimize to a tiny **`AL +`** tab (or right-click to hide completely) — your choice is remembered across sessions.
   - Also includes an anchored **PF Detail Overlay** and **Right-Click → Translate PF Description** directly from the PF list.
 - **In-Game Japanese Reply Composer**:
   - Docked right inside the compact `/al` window with **Polite (`です/ます`)** or **Casual/Short** tone presets, optional **back-translation check**, live **UTF-8 byte counter**, one-click **Quick PF Reply Presets** (0 API cost), **Copy**, and user-initiated **Send `/p`**.
@@ -43,6 +44,7 @@ A lightweight FFXIV **Dalamud (API 15 / .NET 10)** plugin built for playing on J
 | Command | Action |
 | :--- | :--- |
 | `/al` or `/alingo` | Toggle the compact AetherLingo Party Translator & Japanese Reply window |
+| `/al pf` | Toggle minimize/expand (or re-show) the Party Finder side panel |
 | `/alr <message>` | Translate `<message>` to Japanese right in the compact window for preview/sending |
 | `/altest [macro \| pf \| <jp text>]` | Simulate an incoming JP party message, 4-line macro burst, or PF description for solo testing |
 | `/alconfig` | Open AetherLingo Settings |

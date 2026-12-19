@@ -114,7 +114,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         commandManager.AddHandler(MainCommand, new CommandInfo(OnMainCommand)
         {
-            HelpMessage = "Toggle the compact AetherLingo Party Translator & Japanese Reply window.",
+            HelpMessage = "Toggle AetherLingo window. Subcommands: /al config | /al pf | /al test",
         });
 
         commandManager.AddHandler(MainCommandAlias, new CommandInfo(OnMainCommand)
@@ -150,6 +150,18 @@ public sealed class Plugin : IDalamudPlugin
         {
             case "config" or "settings":
                 configWindow.Toggle();
+                break;
+            case "pf":
+                if (!config.EnablePfListSidePanel)
+                {
+                    config.EnablePfListSidePanel = true;
+                    config.PfListSidePanelCollapsed = false;
+                }
+                else
+                {
+                    config.PfListSidePanelCollapsed = !config.PfListSidePanelCollapsed;
+                }
+                config.Save();
                 break;
             case "test":
                 OnSoloTestCommand(SoloTestCommand, string.Empty);

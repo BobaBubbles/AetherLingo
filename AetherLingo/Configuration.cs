@@ -62,6 +62,7 @@ public sealed class Configuration : IPluginConfiguration
 
     // Party Finder (PF) Description Translation
     public bool EnablePfListSidePanel { get; set; } = true;
+    public bool PfListSidePanelCollapsed { get; set; } = false;
     public bool AutoTranslatePfList { get; set; } = false;
     public float PfListSidePanelWidth { get; set; } = 380f;
     public int PfScrollDebounceMs { get; set; } = 350;

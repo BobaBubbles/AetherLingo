@@ -75,10 +75,26 @@ public sealed class PartyFinderListSideWindow : Window
         currentState = state;
         IsOpen = true;
 
-        var panelWidth = Math.Clamp(config.PfListSidePanelWidth, 260f, 700f);
         var viewport = ImGui.GetMainViewport();
         var vpPos = viewport.Pos;
         var vpSize = viewport.Size;
+
+        if (config.PfListSidePanelCollapsed)
+        {
+            const float miniWidth = 64f;
+            const float miniHeight = 28f;
+            var miniX = state.AddonPos.X + state.AddonSize.X + 4f;
+            if (miniX + miniWidth > vpPos.X + vpSize.X - 6f)
+                miniX = Math.Max(vpPos.X + 6f, state.AddonPos.X - miniWidth - 4f);
+
+            Position = new Vector2(miniX, state.AddonPos.Y);
+            PositionCondition = ImGuiCond.Always;
+            Size = new Vector2(miniWidth, miniHeight);
+            SizeCondition = ImGuiCond.Always;
+            return;
+        }
+
+        var panelWidth = Math.Clamp(config.PfListSidePanelWidth, 260f, 700f);
 
         // Dock flush to the right of Party Finder; auto-flip to left if near monitor right edge
         var desiredX = state.AddonPos.X + state.AddonSize.X + 4f;
@@ -110,6 +126,12 @@ public sealed class PartyFinderListSideWindow : Window
         var state = currentState;
         if (state is null || !state.IsOpen)
             return;
+
+        if (config.PfListSidePanelCollapsed)
+        {
+            DrawMinimizedTab();
+            return;
+        }
 
         var winPos = ImGui.GetWindowPos();
         var winSize = ImGui.GetWindowSize();
@@ -234,6 +256,40 @@ public sealed class PartyFinderListSideWindow : Window
         }
     }
 
+    private void DrawMinimizedTab()
+    {
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(6f, 2f));
+        try
+        {
+            if (ImGui.SmallButton("AL +##ExpandPfPanel"))
+            {
+                config.PfListSidePanelCollapsed = false;
+                config.Save();
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Expand AetherLingo PF Translator\nRight-click to hide completely");
+
+            if (ImGui.BeginPopupContextItem("PfMinimizedTabContext"))
+            {
+                if (ImGui.MenuItem("Expand PF Panel"))
+                {
+                    config.PfListSidePanelCollapsed = false;
+                    config.Save();
+                }
+                if (ImGui.MenuItem("Hide completely (re-enable via /al pf or Settings)"))
+                {
+                    config.EnablePfListSidePanel = false;
+                    config.Save();
+                }
+                ImGui.EndPopup();
+            }
+        }
+        finally
+        {
+            ImGui.PopStyleVar();
+        }
+    }
+
     private void DrawSidePanelHeader(
         ActivePfListState state,
         int jpRowCount,
@@ -280,6 +336,37 @@ public sealed class PartyFinderListSideWindow : Window
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Re-translate already translated visible rows fresh");
+
+        // Minimize button pinned to the right edge of the header (state persisted in config)
+        var minBtnWidth = 22f;
+        var targetX = ImGui.GetWindowContentRegionMax().X - minBtnWidth;
+        if (targetX > ImGui.GetCursorPosX() + 4f)
+            ImGui.SameLine(targetX);
+        else
+            ImGui.SameLine();
+
+        if (ImGui.SmallButton("-##MinimizePfPanel"))
+        {
+            config.PfListSidePanelCollapsed = true;
+            config.Save();
+        }
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Minimize PF panel (remembered)\nRight-click to hide completely");
+
+        if (ImGui.BeginPopupContextItem("PfMinimizeContext"))
+        {
+            if (ImGui.MenuItem("Minimize to tab"))
+            {
+                config.PfListSidePanelCollapsed = true;
+                config.Save();
+            }
+            if (ImGui.MenuItem("Hide completely (re-enable via /al pf or Settings)"))
+            {
+                config.EnablePfListSidePanel = false;
+                config.Save();
+            }
+            ImGui.EndPopup();
+        }
 
         // Compact status sub-line
         if (missingMetadataCount > 0 && missingMetadataCount == state.VisibleRows.Count)

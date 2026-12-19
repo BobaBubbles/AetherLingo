@@ -446,6 +446,13 @@ public sealed class ConfigWindow : Window
 
         if (config.EnablePfListSidePanel)
         {
+            var collapsed = config.PfListSidePanelCollapsed;
+            if (ImGui.Checkbox("Keep PF side panel minimized to a compact [AL +] tab", ref collapsed))
+            {
+                config.PfListSidePanelCollapsed = collapsed;
+                config.Save();
+            }
+
             var autoList = config.AutoTranslatePfList;
             if (ImGui.Checkbox("Auto batch-translate visible JP PF rows after scrolling pauses", ref autoList))
             {
