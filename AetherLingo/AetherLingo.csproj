@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Authors>BobaBubbles</Authors>
     <Version>1.0.2.0</Version>
-    <Description>Selective Japanese/English Party Finder chat translator with in-memory caching and an in-game JP reply composer.</Description>
+    <Description>A lightweight FFXIV Dalamud plugin built for playing on Japanese servers and Party Finder (PF) without constantly alt-tabbing to copy/paste translations.</Description>
     <PackageProjectUrl>https://github.com/BobaBubbles/AetherLingo</PackageProjectUrl>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

@@ -1,4 +1,4 @@
-# AetherLingo
+# <img src="images/icon.png" alt="AetherLingo" width="42" height="42" align="absmiddle" /> AetherLingo
 
 A lightweight FFXIV **Dalamud (API 15 / .NET 10)** plugin built for playing on Japanese servers and Party Finder (PF) without constantly alt-tabbing to copy/paste translations.
 
