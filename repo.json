@@ -3,7 +3,7 @@
     "Author": "BobaBubbles",
     "Name": "AetherLingo",
     "InternalName": "AetherLingo",
-    "AssemblyVersion": "1.0.2.0",
+    "AssemblyVersion": "1.0.3.0",
     "Punchline": "A lightweight translator for JP servers & Party Finder — translate and reply without alt-tabbing.",
     "Description": "A lightweight FFXIV Dalamud plugin built for playing on Japanese servers and Party Finder (PF) without constantly alt-tabbing to copy/paste translations. Selectively translate Party Chat and PF listings (via clickable [Tr] links, per-player auto-translate, and a scroll-synced PF side panel), cache translations in memory, and compose Japanese replies in-game.",
     "ApplicableVersion": "any",
@@ -23,7 +23,7 @@
     "CanUnloadAsync": false,
     "LoadPriority": 0,
     "AcceptsFeedback": true,
-    "LastUpdate": 1797663600,
+    "LastUpdate": 1797950000,
     "DownloadLinkInstall": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip",
     "DownloadLinkUpdate": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip",
     "DownloadLinkTesting": "https://github.com/BobaBubbles/AetherLingo/releases/latest/download/latest.zip"

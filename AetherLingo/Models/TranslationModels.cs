@@ -49,13 +49,6 @@ public sealed class GlossaryEntry
     public bool Enabled { get; set; } = true;
 }
 
-public sealed class QuickReplyPreset
-{
-    public string Label { get; set; } = string.Empty;
-    public string SourceText { get; set; } = string.Empty;
-    public string JapaneseText { get; set; } = string.Empty;
-}
-
 public sealed record TranslationContextMessage(string Sender, string Text);
 
 public sealed record TranslationRequest(

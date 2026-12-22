@@ -34,6 +34,7 @@ public static partial class PromptBuilder
 
         if (request.Direction == TranslationDirection.Outgoing && request.TargetLanguage.StartsWith("ja", StringComparison.OrdinalIgnoreCase))
         {
+            sb.AppendLine("- Write naturally as a human FFXIV player in party chat; never mention AI, translators, or plugins.");
             if (request.Tone == ReplyTone.Polite)
             {
                 sb.AppendLine("- Use natural, polite Japanese suitable for FFXIV JP Party Finder (です/ます form, courteous and concise).");

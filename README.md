@@ -34,7 +34,7 @@ A lightweight FFXIV **Dalamud (API 15 / .NET 10)** plugin built for playing on J
   - Click **`-`** at the top-right to minimize to a tiny **`AL +`** tab (or right-click to hide completely) — your choice is remembered across sessions.
   - Also includes an anchored **PF Detail Overlay** and **Right-Click → Translate PF Description** directly from the PF list.
 - **In-Game Japanese Reply Composer**:
-  - Docked right inside the compact `/al` window with **Polite (`です/ます`)** or **Casual/Short** tone presets, optional **back-translation check**, live **UTF-8 byte counter**, one-click **Quick PF Reply Presets** (0 API cost), **Copy**, and user-initiated **Send `/p`**.
+  - Docked right inside the compact `/al` window with **Polite (`です/ます`)** or **Casual/Short** tone presets, optional **back-translation check**, live **UTF-8 byte counter**, **Copy**, and user-initiated **Send `/p`**.
 - **3-Layer Caching & Built-in Usage Tracker**:
   - 0 ms built-in FFXIV phrasebook (`よろしくお願いします`, `お疲れ様でした`, `どんまい`, etc.) + bounded LRU memory cache + optional 14-day disk cache (outgoing replies stay in session memory only).
   - Tracks Session / Today / Month / All-Time API calls, live 60s RPM, tokens, characters, and calls saved by cache.

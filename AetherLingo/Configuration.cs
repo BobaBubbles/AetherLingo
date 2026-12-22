@@ -47,7 +47,9 @@ public sealed class Configuration : IPluginConfiguration
     public HashSet<string> IgnoredPlayers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     public bool EnableKeywordAutoTranslate { get; set; } = false;
-    public List<string> AutoTranslateKeywords { get; set; } = ["マクロ", "散開", "頭割り", "相談", "質問", "ロット"];
+    // Note: Keep List<T> defaults empty here so Newtonsoft.Json does not append defaults on every reload;
+    // defaults are seeded in Initialize() when empty.
+    public List<string> AutoTranslateKeywords { get; set; } = [];
     public bool EnableMinLengthAutoTranslate { get; set; } = false;
     public int MinJapaneseCharsForAutoTranslate { get; set; } = 20;
 
@@ -82,9 +84,8 @@ public sealed class Configuration : IPluginConfiguration
     public bool ShowReplyBarOnStartup { get; set; } = false;
     public bool ClearComposerAfterSend { get; set; } = true;
 
-    // Editable FFXIV Glossary & Quick Reply Presets
-    public List<GlossaryEntry> GlossaryEntries { get; set; } = CreateDefaultGlossary();
-    public List<QuickReplyPreset> QuickReplyPresets { get; set; } = CreateDefaultQuickReplies();
+    // Editable FFXIV Glossary (seeded in Initialize() when empty to avoid Newtonsoft.Json list duplication)
+    public List<GlossaryEntry> GlossaryEntries { get; set; } = [];
 
     [NonSerialized]
     private IDalamudPluginInterface? pluginInterface;
@@ -93,14 +94,47 @@ public sealed class Configuration : IPluginConfiguration
     {
         this.pluginInterface = pluginInterface;
 
-        GlossaryEntries ??= CreateDefaultGlossary();
-        QuickReplyPresets ??= CreateDefaultQuickReplies();
         AutoTranslatePlayers ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         IgnoredPlayers ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        AutoTranslateKeywords ??= [];
+
+        var migrated = false;
+
+        if (GlossaryEntries is null || GlossaryEntries.Count == 0)
+        {
+            GlossaryEntries = CreateDefaultGlossary();
+            migrated = true;
+        }
+        else
+        {
+            // Clean up any duplicate glossary entries accumulated from earlier Newtonsoft list-append reloads
+            var dedupedGlossary = DeduplicateGlossary(GlossaryEntries);
+            if (dedupedGlossary.Count != GlossaryEntries.Count)
+            {
+                GlossaryEntries = dedupedGlossary;
+                migrated = true;
+            }
+        }
+
+        if (AutoTranslateKeywords is null || AutoTranslateKeywords.Count == 0)
+        {
+            AutoTranslateKeywords = CreateDefaultKeywords();
+            migrated = true;
+        }
+        else
+        {
+            var dedupedKeywords = AutoTranslateKeywords
+                .Where(k => !string.IsNullOrWhiteSpace(k))
+                .Select(k => k.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (dedupedKeywords.Count != AutoTranslateKeywords.Count)
+            {
+                AutoTranslateKeywords = dedupedKeywords;
+                migrated = true;
+            }
+        }
 
         // Auto-migrate retired Gemini 2.5 model IDs to current Gemini 3.5 Flash-Lite
-        var migrated = false;
         if (LlmModel is "gemini-2.5-flash" or "gemini-2.5-flash-lite")
         {
             LlmModel = "gemini-3.5-flash-lite";
@@ -233,49 +267,23 @@ public sealed class Configuration : IPluginConfiguration
         new() { Japanese = "フェーズ", English = "phase" },
     ];
 
-    public static List<QuickReplyPreset> CreateDefaultQuickReplies() =>
-    [
-        new()
+    public static List<string> CreateDefaultKeywords() =>
+        ["マクロ", "散開", "頭割り", "相談", "質問", "ロット"];
+
+    public static List<GlossaryEntry> DeduplicateGlossary(IEnumerable<GlossaryEntry> entries)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<GlossaryEntry>();
+        foreach (var entry in entries)
         {
-            Label = "Greet (EN+Translator)",
-            SourceText = "Hello! I'm an EN speaker using a translator. Nice to meet you!",
-            JapaneseText = "よろしくお願いします！英語圏で翻訳機を使っています。",
-        },
-        new()
-        {
-            Label = "Ready!",
-            SourceText = "I'm ready!",
-            JapaneseText = "準備OKです！",
-        },
-        new()
-        {
-            Label = "One sec",
-            SourceText = "One moment please!",
-            JapaneseText = "少々お待ちください！",
-        },
-        new()
-        {
-            Label = "Sorry, my bad",
-            SourceText = "Sorry, that was my mistake!",
-            JapaneseText = "すみません、自分のミスです！",
-        },
-        new()
-        {
-            Label = "No worries!",
-            SourceText = "No worries, we got this!",
-            JapaneseText = "どんまいです！次いけます！",
-        },
-        new()
-        {
-            Label = "Understood",
-            SourceText = "Understood, thank you!",
-            JapaneseText = "了解です、ありがとうございます！",
-        },
-        new()
-        {
-            Label = "GG / Thanks",
-            SourceText = "Thank you for the party! Good game!",
-            JapaneseText = "お疲れ様でした！ありがとうございました！",
-        },
-    ];
+            if (entry is null || string.IsNullOrWhiteSpace(entry.Japanese))
+                continue;
+
+            var key = entry.Japanese.Trim();
+            if (seen.Add(key))
+                result.Add(entry);
+        }
+
+        return result;
+    }
 }

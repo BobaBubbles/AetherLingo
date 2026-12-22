@@ -26,9 +26,6 @@ public sealed class ConfigWindow : Window
     private string newKeyword = string.Empty;
     private string newGlossaryJp = string.Empty;
     private string newGlossaryEn = string.Empty;
-    private string newPresetLabel = string.Empty;
-    private string newPresetSource = string.Empty;
-    private string newPresetJp = string.Empty;
 
     public ConfigWindow(Configuration config, TranslationCoordinator coordinator)
         : base("AetherLingo Settings###AetherLingoConfig")
@@ -73,12 +70,6 @@ public sealed class ConfigWindow : Window
             if (ImGui.BeginTabItem("FFXIV Glossary"))
             {
                 DrawGlossaryTab();
-                ImGui.EndTabItem();
-            }
-
-            if (ImGui.BeginTabItem("Quick Replies"))
-            {
-                DrawQuickRepliesTab();
                 ImGui.EndTabItem();
             }
 
@@ -703,68 +694,6 @@ public sealed class ConfigWindow : Window
                     break;
                 }
 
-                ImGui.PopID();
-            }
-        }
-        ImGui.EndChild();
-    }
-
-    private void DrawQuickRepliesTab()
-    {
-        ImGui.TextDisabled("One-click pre-translated JP PF replies (0 API calls).");
-
-        ImGui.SetNextItemWidth(120f);
-        ImGui.InputTextWithHint("##QrLabel", "Button Label", ref newPresetLabel, 48);
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(180f);
-        ImGui.InputTextWithHint("##QrSrc", "English Meaning", ref newPresetSource, 128);
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(200f);
-        ImGui.InputTextWithHint("##QrJp", "Japanese Text", ref newPresetJp, 256);
-
-        if (ImGui.Button("Add Preset")
-            && !string.IsNullOrWhiteSpace(newPresetLabel)
-            && !string.IsNullOrWhiteSpace(newPresetJp))
-        {
-            config.QuickReplyPresets.Add(new QuickReplyPreset
-            {
-                Label = newPresetLabel.Trim(),
-                SourceText = newPresetSource.Trim(),
-                JapaneseText = newPresetJp.Trim(),
-            });
-            newPresetLabel = string.Empty;
-            newPresetSource = string.Empty;
-            newPresetJp = string.Empty;
-            config.Save();
-        }
-
-        ImGui.SameLine();
-        if (ImGui.Button("Reset Presets"))
-        {
-            config.QuickReplyPresets = Configuration.CreateDefaultQuickReplies();
-            config.Save();
-        }
-
-        ImGui.Separator();
-        if (ImGui.BeginChild("QuickRepliesChild", new Vector2(0, 0), true))
-        {
-            for (var i = 0; i < config.QuickReplyPresets.Count; i++)
-            {
-                var p = config.QuickReplyPresets[i];
-                ImGui.PushID(i);
-                ImGui.Text($"{p.Label}:");
-                ImGui.SameLine();
-                ImGui.TextColored(new Vector4(0.65f, 0.96f, 0.72f, 1.0f), p.JapaneseText);
-                ImGui.SameLine();
-                if (ImGui.SmallButton("Del"))
-                {
-                    config.QuickReplyPresets.RemoveAt(i);
-                    config.Save();
-                    ImGui.PopID();
-                    break;
-                }
-                if (!string.IsNullOrWhiteSpace(p.SourceText))
-                    ImGui.TextDisabled($"   {p.SourceText}");
                 ImGui.PopID();
             }
         }

@@ -369,8 +369,8 @@ public sealed class MainWindow : Window
 
     private void DrawCompactReplyFooter()
     {
-        // Row 1: Compact EN input + Translate + Tone + Presets popup
-        const float buttonsWidth = 148f;
+        // Row 1: Compact EN input + Translate + Tone
+        const float buttonsWidth = 112f;
         var inputWidth = Math.Max(110f, ImGui.GetContentRegionAvail().X - buttonsWidth);
         ImGui.SetNextItemWidth(inputWidth);
         var pressedEnter = ImGui.InputTextWithHint(
@@ -398,9 +398,6 @@ public sealed class MainWindow : Window
         }
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Toggle JP reply tone: Polite (です/ます) vs Casual/Short");
-
-        ImGui.SameLine();
-        DrawPresetsPopupButton();
 
         // Row 2: Compact Japanese Preview + Send/Copy (only shown when ready)
         if (!string.IsNullOrWhiteSpace(translatedJapanese))
@@ -458,36 +455,6 @@ public sealed class MainWindow : Window
                 composerStatusIsError ? new Vector4(1.0f, 0.45f, 0.45f, 1.0f) : new Vector4(0.65f, 0.95f, 0.7f, 1.0f));
             ImGui.TextWrapped(composerStatus);
             ImGui.PopStyleColor();
-        }
-    }
-
-    private void DrawPresetsPopupButton()
-    {
-        if (ImGui.Button("PF"))
-            ImGui.OpenPopup("QuickPresetsPopup");
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Quick PF Reply Presets (0 API calls)");
-
-        if (ImGui.BeginPopup("QuickPresetsPopup"))
-        {
-            ImGui.TextDisabled("Quick PF Replies (0 API cost):");
-            for (var i = 0; i < config.QuickReplyPresets.Count; i++)
-            {
-                var preset = config.QuickReplyPresets[i];
-                var label = string.IsNullOrWhiteSpace(preset.Label) ? $"Preset {i + 1}" : preset.Label;
-                if (ImGui.MenuItem($"{label}##qp_{i}"))
-                {
-                    outgoingInput = preset.SourceText;
-                    translatedJapanese = preset.JapaneseText;
-                    backTranslation = preset.SourceText;
-                    composerStatus = "Loaded preset (0 API calls).";
-                    composerStatusIsError = false;
-                }
-
-                if (ImGui.IsItemHovered())
-                    ImGui.SetTooltip($"{preset.JapaneseText}\n({preset.SourceText})");
-            }
-            ImGui.EndPopup();
         }
     }
 
